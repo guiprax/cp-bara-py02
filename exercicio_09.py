@@ -1,3 +1,5 @@
+import re
+
 logs = [
     "[2025-02-20 08:15:01] [INFO] Login ok - IP: 192.168.1.10",
     "[2025-02-20 08:15:03] [WARNING] Area restrita - IP: 10.0.0.5",
@@ -19,22 +21,23 @@ malformados = 0
 
 for log in logs:
     try:
-        partes = log.split("] [")
-        if len(partes) < 3:
-            raise ValueError("Formato inválido")
-
-        nivel = partes[1].strip()
+        nivel_match = re.search(r'\[(INFO|WARNING|ERROR)\]', log)
+        if not nivel_match:
+            raise ValueError("Nível não encontrado")
+        
+        nivel = nivel_match.group(1)
+        
         if nivel not in contagem_niveis:
             raise ValueError("Nível desconhecido")
-
-        resto = partes[2]
-        ip_parte = resto.split("IP: ")
-        if len(ip_parte) < 2:
+        
+        ip_match = re.search(r'IP: (\d+\.\d+\.\d+\.\d+)', log)
+        if not ip_match:
             raise ValueError("IP não encontrado")
-
-        ip = ip_parte[1].strip()
+        
+        ip = ip_match.group(1)
+        
         contagem_niveis[nivel] += 1
-
+        
         if nivel == "ERROR":
             if ip in erros_por_ip:
                 erros_por_ip[ip] += 1
